@@ -29,4 +29,4 @@ GitHub(GitHub Enterprise) 도메인**에서도 동작합니다. GitHub, Inc.와 
 묶어 Chrome 웹 스토어에 올립니다. 개인정보처리방침은 [PRIVACY.md](PRIVACY.md)를 사용합니다.
 
 ## 라이선스
-아직 지정하지 않았습니다.
+[MIT](LICENSE)

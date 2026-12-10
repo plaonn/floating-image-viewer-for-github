@@ -30,4 +30,4 @@ Source art: `design/*.svg` (PNGs in `icons/`). Zip `manifest.json`, `src/`, `ico
 the Chrome Web Store. Use [PRIVACY.md](PRIVACY.md) as the privacy policy.
 
 ## License
-Not yet specified.
+[MIT](LICENSE)
