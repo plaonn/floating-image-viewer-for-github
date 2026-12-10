@@ -2,7 +2,7 @@
 // github.com itself is covered statically by manifest.json.
 const ID_PREFIX = "fiv-";
 
-async function sync() {
+async function doSync() {
   const { hosts = [] } = await chrome.storage.sync.get("hosts");
   const registered = await chrome.scripting.getRegisteredContentScripts();
   const old = registered.filter((s) => s.id.startsWith(ID_PREFIX)).map((s) => s.id);
@@ -22,6 +22,13 @@ async function sync() {
     });
   }
   if (scripts.length) await chrome.scripting.registerContentScripts(scripts);
+}
+
+// Serialize syncs: concurrent runs would register duplicate script IDs.
+let chain = Promise.resolve();
+function sync() {
+  chain = chain.then(doSync).catch((e) => console.error("[fiv] sync failed", e));
+  return chain;
 }
 
 chrome.runtime.onInstalled.addListener(sync);
@@ -50,16 +57,17 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   }
   if (origin === "https://github.com") return; // always enabled
 
-  const { hosts = [] } = await chrome.storage.sync.get("hosts");
   if (info.menuItemId === "enable") {
-    // Call request() first so it is still inside the user gesture.
+    // Call request() first (before any other await) so it stays inside the user gesture.
     const ok = await chrome.permissions.request({ origins: [`${origin}/*`] });
     if (!ok) return;
+    const { hosts = [] } = await chrome.storage.sync.get("hosts");
     if (!hosts.includes(origin)) hosts.push(origin);
     await chrome.storage.sync.set({ hosts });
     await sync(); // register before reloading so the script is injected
     if (tab?.id) chrome.tabs.reload(tab.id);
   } else if (info.menuItemId === "disable") {
+    const { hosts = [] } = await chrome.storage.sync.get("hosts");
     await chrome.storage.sync.set({ hosts: hosts.filter((h) => h !== origin) });
     await chrome.permissions.remove({ origins: [`${origin}/*`] });
     if (tab?.id) chrome.tabs.reload(tab.id);
