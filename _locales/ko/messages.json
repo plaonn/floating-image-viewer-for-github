@@ -1,0 +1,8 @@
+{
+  "extName": {
+    "message": "Floating Image Viewer for GitHub"
+  },
+  "extDescription": {
+    "message": "GitHub 및 사내 GitHub Enterprise PR/이슈 이미지를 확대 가능한 플로팅 뷰어로 봅니다. GitHub 공식 확장이 아닙니다."
+  }
+}

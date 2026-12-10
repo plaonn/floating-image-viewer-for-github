@@ -2,11 +2,23 @@
 
 # Floating Image Viewer for GitHub
 
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/moigncbnjljcfokcngkjdaldfcopckio">
+    <img src="https://img.shields.io/badge/Chrome%20Web%20Store-Install-7c4fd6?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Install from Chrome Web Store">
+  </a>
+</p>
+
 **English** | [한국어](README.ko.md)
 
 Unofficial Chrome (Manifest V3) extension: click an image in a pull request, issue or comment to
 view it in a zoomable floating viewer. Unlike similar extensions, it also works on **self-hosted
 GitHub (GitHub Enterprise)** domains that you enable yourself. Not affiliated with GitHub, Inc.
+
+## Screenshots
+
+![Floating viewer in action](store/screenshot-1-viewer.png)
+![Self-hosted GitHub Enterprise support](store/screenshot-2-enterprise.png)
+![Options and privacy](store/screenshot-3-options.png)
 
 ## Features
 - Click an image → floating viewer. `←`/`→` navigate, `Esc` closes, mouse wheel or `+`/`-` zoom,
@@ -22,12 +34,13 @@ GitHub (GitHub Enterprise)** domains that you enable yourself. Not affiliated wi
 - Images are shown via `<img>`, so a separate image domain needs no extra permission.
 
 ## Install / develop
-No build step. Open `chrome://extensions`, enable Developer mode, **Load unpacked**, and select
-this folder.
+Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/moigncbnjljcfokcngkjdaldfcopckio), or load locally with no build step:
+open `chrome://extensions`, enable Developer mode, **Load unpacked**, and select this folder.
 
 ## Publish
-Source art: `design/*.svg` (PNGs in `icons/`). Zip `manifest.json`, `src/`, `icons/` and upload to
-the Chrome Web Store. Use [PRIVACY.md](PRIVACY.md) as the privacy policy.
+Source art: `design/*.svg` (PNGs in `icons/`), store assets in `store/`. Zip `manifest.json`,
+`_locales/`, `src/`, `icons/` and upload to the Chrome Web Store. Use [PRIVACY.md](PRIVACY.md) as
+the privacy policy.
 
 ## License
 [MIT](LICENSE)

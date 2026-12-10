@@ -2,11 +2,23 @@
 
 # Floating Image Viewer for GitHub
 
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/moigncbnjljcfokcngkjdaldfcopckio">
+    <img src="https://img.shields.io/badge/Chrome%20Web%20Store-설치하기-7c4fd6?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome 웹 스토어에서 설치하기">
+  </a>
+</p>
+
 [English](README.md) | **한국어**
 
 Pull request, 이슈, 코멘트의 이미지를 클릭하면 확대/축소 가능한 플로팅 뷰어로 보여주는 비공식
 Chrome(Manifest V3) 확장 프로그램입니다. 비슷한 확장 프로그램과 달리, 직접 활성화한 **사내
 GitHub(GitHub Enterprise) 도메인**에서도 동작합니다. GitHub, Inc.와 제휴하지 않은 비공식 프로젝트입니다.
+
+## 스크린샷
+
+![플로팅 뷰어 동작 화면](store/screenshot-1-viewer.png)
+![사내 GitHub Enterprise 지원](store/screenshot-2-enterprise.png)
+![옵션 및 개인정보 보호](store/screenshot-3-options.png)
 
 ## 기능
 - 이미지를 클릭하면 뷰어가 열립니다. `←`/`→` 이동, `Esc` 닫기, 마우스 휠 또는 `+`/`-` 확대·축소,
@@ -21,12 +33,14 @@ GitHub(GitHub Enterprise) 도메인**에서도 동작합니다. GitHub, Inc.와 
 - 이미지를 `<img>`로 표시하므로 이미지 도메인이 따로 있어도 추가 권한이 필요 없습니다.
 
 ## 설치 / 개발
-빌드가 필요 없습니다. `chrome://extensions`에서 개발자 모드를 켜고 **압축해제된 확장 프로그램을 로드**로
-이 폴더를 선택하세요.
+[Chrome 웹 스토어](https://chromewebstore.google.com/detail/moigncbnjljcfokcngkjdaldfcopckio)에서
+설치하거나, 빌드 없이 로컬로 로드할 수 있습니다. `chrome://extensions`에서 개발자 모드를 켜고
+**압축해제된 확장 프로그램을 로드**로 이 폴더를 선택하세요.
 
 ## 배포
-원본 아트워크는 `design/*.svg`이고 PNG는 `icons/`에 있습니다. `manifest.json`, `src/`, `icons/`를 zip으로
-묶어 Chrome 웹 스토어에 올립니다. 개인정보처리방침은 [PRIVACY.md](PRIVACY.md)를 사용합니다.
+원본 아트워크는 `design/*.svg`, PNG는 `icons/`, 스토어용 이미지는 `store/`에 있습니다.
+`manifest.json`, `_locales/`, `src/`, `icons/`를 zip으로 묶어 Chrome 웹 스토어에 올립니다.
+개인정보처리방침은 [PRIVACY.md](PRIVACY.md)를 사용합니다.
 
 ## 라이선스
 [MIT](LICENSE)

@@ -1,0 +1,8 @@
+{
+  "extName": {
+    "message": "Floating Image Viewer for GitHub"
+  },
+  "extDescription": {
+    "message": "Zoomable floating image viewer for GitHub & self-hosted GitHub Enterprise PRs/issues. Unofficial; not affiliated with GitHub."
+  }
+}
