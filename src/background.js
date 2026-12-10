@@ -55,11 +55,26 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 chrome.action.onClicked.addListener(async () => chrome.tabs.create({ url: await targetUrl() }));
 
 // Toolbar icon: gray by default (manifest). The content script only runs on enabled hosts and
-// pings us on load, so we turn that tab's icon to color. A reload on a disabled host resets it.
+// pings us on load, so we turn that tab's icon to color. Chrome may reset tab-specific state on
+// navigation, so we re-apply it while the tab stays on the same (permitted) origin.
 const iconPaths = Object.fromEntries([16, 32, 48, 128].map((n) => [n, `/icons/icon${n}.png`]));
+const activeTabs = new Map(); // tabId -> origin (service worker lifetime only)
+
+const colorize = (tabId) =>
+  chrome.action.setIcon({ tabId, path: iconPaths }).catch((e) => console.error("[fiv] setIcon", e));
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
-  if (msg?.type === "active" && sender.tab?.id != null) {
-    chrome.action.setIcon({ tabId: sender.tab.id, path: iconPaths }).catch((e) => console.error("[fiv] setIcon", e));
-  }
+  if (msg?.type !== "active" || sender.tab?.id == null) return;
+  console.log("[fiv] active", sender.tab.id, sender.url);
+  activeTabs.set(sender.tab.id, new URL(sender.url).origin);
+  colorize(sender.tab.id);
 });
+
+chrome.tabs.onUpdated.addListener((tabId, _change, tab) => {
+  const origin = activeTabs.get(tabId);
+  if (!origin) return;
+  // tab.url is only visible for hosts we hold permission for; otherwise the tab left our hosts.
+  if (tab.url && new URL(tab.url).origin === origin) colorize(tabId);
+  else activeTabs.delete(tabId);
+});
+chrome.tabs.onRemoved.addListener((tabId) => activeTabs.delete(tabId));
