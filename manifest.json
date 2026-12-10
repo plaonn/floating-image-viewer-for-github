@@ -9,7 +9,6 @@
     "128": "icons/icon128.png"
   },
   "permissions": [
-    "storage",
     "scripting",
     "contextMenus",
     "activeTab"
@@ -22,11 +21,8 @@
     "http://*/*"
   ],
   "background": {
-    "service_worker": "src/background.js"
-  },
-  "options_ui": {
-    "page": "src/options.html",
-    "open_in_tab": true
+    "service_worker": "src/background.js",
+    "type": "module"
   },
   "content_scripts": [
     {
@@ -43,6 +39,7 @@
     }
   ],
   "action": {
-    "default_title": "Floating Image Viewer for GitHub – register hosts"
+    "default_title": "Floating Image Viewer for GitHub",
+    "default_popup": "src/popup.html"
   }
 }
