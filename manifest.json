@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Floating Image Viewer for GitHub",
+  "version": "0.1.0",
+  "description": "Open images in GitHub pull requests and issues in a zoomable floating viewer. Works with GitHub Enterprise / self-hosted domains you register. Unofficial; not affiliated with GitHub.",
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "permissions": ["storage", "scripting"],
+  "host_permissions": ["https://github.com/*"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": { "service_worker": "src/background.js" },
+  "options_ui": { "page": "src/options.html", "open_in_tab": true },
+  "content_scripts": [
+    {
+      "matches": ["https://github.com/*"],
+      "js": ["src/content.js"],
+      "css": ["src/content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
