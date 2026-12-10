@@ -29,3 +29,6 @@ chrome.runtime.onStartup.addListener(sync);
 chrome.storage.onChanged.addListener((_, area) => area === "sync" && sync());
 chrome.permissions.onAdded.addListener(sync);
 chrome.permissions.onRemoved.addListener(sync);
+
+// Toolbar icon click opens the options page (where GitHub hosts are registered).
+chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
