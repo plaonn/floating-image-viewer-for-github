@@ -14,5 +14,5 @@ zoomable floating viewer. Unlike similar extensions, you can register **self-hos
 No build step. `chrome://extensions` → Developer mode → Load unpacked → this folder.
 
 ## Publish
-Zip the contents (`manifest.json`, `src/`, `icons/`) and upload to the Chrome Web Store.
+Source art: `design/*.svg` (PNGs in `icons/`). Zip the contents (`manifest.json`, `src/`, `icons/`) and upload to the Chrome Web Store.
 Use [PRIVACY.md](PRIVACY.md) as the privacy policy. Mention "unofficial, not affiliated with GitHub".
