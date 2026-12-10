@@ -54,25 +54,12 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 // Left-click the toolbar icon → open the configured address (default: this project's page).
 chrome.action.onClicked.addListener(async () => chrome.tabs.create({ url: await targetUrl() }));
 
-// Toolbar icon: colored when the viewer is active on the tab's host, gray otherwise.
-// tab.url is only visible for hosts we hold permission for, so unknown hosts stay gray.
-const iconPaths = (prefix) => Object.fromEntries([16, 32, 48, 128].map((n) => [n, `icons/${prefix}${n}.png`]));
+// Toolbar icon: gray by default (manifest). The content script only runs on enabled hosts and
+// pings us on load, so we turn that tab's icon to color. A reload on a disabled host resets it.
+const iconPaths = Object.fromEntries([16, 32, 48, 128].map((n) => [n, `icons/icon${n}.png`]));
 
-async function updateIcon(tab) {
-  if (tab?.id == null) return;
-  const active = new Set([...(await enabledPatterns()), ...(chrome.runtime.getManifest().host_permissions ?? [])]);
-  const pattern = patternOf(tab.url);
-  const on = !!pattern && active.has(pattern);
-  chrome.action.setIcon({ tabId: tab.id, path: iconPaths(on ? "icon" : "icon-gray") }).catch(() => {});
-}
-
-async function updateAllIcons() {
-  (await chrome.tabs.query({})).forEach(updateIcon);
-}
-
-chrome.tabs.onUpdated.addListener((_id, _change, tab) => updateIcon(tab));
-chrome.tabs.onActivated.addListener(async ({ tabId }) => updateIcon(await chrome.tabs.get(tabId)));
-chrome.permissions.onAdded.addListener(updateAllIcons);
-chrome.permissions.onRemoved.addListener(updateAllIcons);
-chrome.runtime.onStartup.addListener(updateAllIcons);
-chrome.runtime.onInstalled.addListener(updateAllIcons);
+chrome.runtime.onMessage.addListener((msg, sender) => {
+  if (msg?.type === "active" && sender.tab?.id != null) {
+    chrome.action.setIcon({ tabId: sender.tab.id, path: iconPaths }).catch((e) => console.error("[fiv] setIcon", e));
+  }
+});

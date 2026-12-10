@@ -2,6 +2,11 @@
   if (window.__fivLoaded) return;
   window.__fivLoaded = true;
 
+  // Tell the background this tab is active so it can color the toolbar icon.
+  const ping = () => chrome.runtime.sendMessage({ type: "active" }).catch(() => {});
+  ping();
+  window.addEventListener("pageshow", (e) => e.persisted && ping());
+
   const BODY_SEL = ".markdown-body, .comment-body";
   let overlay, imgEl, counter, list = [], index = 0, scale = 1, tx = 0, ty = 0;
 
