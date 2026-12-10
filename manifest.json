@@ -10,7 +10,9 @@
   },
   "permissions": [
     "storage",
-    "scripting"
+    "scripting",
+    "contextMenus",
+    "activeTab"
   ],
   "host_permissions": [
     "https://github.com/*"

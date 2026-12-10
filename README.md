@@ -6,6 +6,7 @@ zoomable floating viewer. Unlike similar extensions, you can register **self-hos
 
 - Click image → viewer. `←`/`→` navigate, `Esc` close, wheel or `+`/`-` zoom, drag to pan,
   double-click toggles 2×, `0` resets. Modifier-clicks keep default behavior.
+- Quick add: open your GitHub page, right-click the toolbar icon → "Enable on this domain".
 - Options page (click the toolbar icon, or right-click it → Options): add your GitHub host (e.g. `https://github.example.com`). Only that origin is
   granted (`optional_host_permissions`); `github.com` works out of the box.
 - Images are shown via `<img>`, so a separate image domain needs no extra permission.

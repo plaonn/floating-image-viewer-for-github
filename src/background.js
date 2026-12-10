@@ -32,3 +32,36 @@ chrome.permissions.onRemoved.addListener(sync);
 
 // Toolbar icon click opens the options page (where GitHub hosts are registered).
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
+
+// Right-click the toolbar icon on a page → enable/disable the viewer for that domain.
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.contextMenus.create({ id: "enable", title: "Enable on this domain", contexts: ["action"] });
+  chrome.contextMenus.create({ id: "disable", title: "Disable on this domain", contexts: ["action"] });
+});
+
+chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  let origin;
+  try {
+    const u = new URL(info.pageUrl || tab?.url);
+    if (!/^https?:$/.test(u.protocol)) return;
+    origin = u.origin;
+  } catch {
+    return;
+  }
+  if (origin === "https://github.com") return; // always enabled
+
+  const { hosts = [] } = await chrome.storage.sync.get("hosts");
+  if (info.menuItemId === "enable") {
+    // Call request() first so it is still inside the user gesture.
+    const ok = await chrome.permissions.request({ origins: [`${origin}/*`] });
+    if (!ok) return;
+    if (!hosts.includes(origin)) hosts.push(origin);
+    await chrome.storage.sync.set({ hosts });
+    await sync(); // register before reloading so the script is injected
+    if (tab?.id) chrome.tabs.reload(tab.id);
+  } else if (info.menuItemId === "disable") {
+    await chrome.storage.sync.set({ hosts: hosts.filter((h) => h !== origin) });
+    await chrome.permissions.remove({ origins: [`${origin}/*`] });
+    if (tab?.id) chrome.tabs.reload(tab.id);
+  }
+});
