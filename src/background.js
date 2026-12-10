@@ -56,7 +56,7 @@ chrome.action.onClicked.addListener(async () => chrome.tabs.create({ url: await 
 
 // Toolbar icon: gray by default (manifest). The content script only runs on enabled hosts and
 // pings us on load, so we turn that tab's icon to color. A reload on a disabled host resets it.
-const iconPaths = Object.fromEntries([16, 32, 48, 128].map((n) => [n, `icons/icon${n}.png`]));
+const iconPaths = Object.fromEntries([16, 32, 48, 128].map((n) => [n, `/icons/icon${n}.png`]));
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
   if (msg?.type === "active" && sender.tab?.id != null) {
