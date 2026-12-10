@@ -1,4 +1,4 @@
-import { enabledPatterns, DEFAULT_TARGET, isHttpUrl } from "./hosts.js";
+import { enabledPatterns, DEFAULT_TARGET, normalizeUrl } from "./hosts.js";
 
 const $ = (id) => document.getElementById(id);
 $("default").textContent = DEFAULT_TARGET;
@@ -8,12 +8,14 @@ $("target").value = target;
 
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const v = $("target").value.trim();
-  if (v && !isHttpUrl(v)) {
+  const raw = $("target").value.trim();
+  const v = normalizeUrl(raw);
+  if (raw && !v) {
     $("msg").textContent = "Only http(s) addresses are allowed.";
     return;
   }
   $("msg").textContent = "";
+  $("target").value = v ?? "";
   await (v ? chrome.storage.sync.set({ target: v }) : chrome.storage.sync.remove("target"));
 });
 

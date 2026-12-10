@@ -1,0 +1,32 @@
+<p align="center"><img src="design/icon.svg" width="128" alt="Floating Image Viewer for GitHub 아이콘"></p>
+
+# Floating Image Viewer for GitHub
+
+[English](README.md) | **한국어**
+
+Pull request, 이슈, 코멘트의 이미지를 클릭하면 확대/축소 가능한 플로팅 뷰어로 보여주는 비공식
+Chrome(Manifest V3) 확장 프로그램입니다. 비슷한 확장 프로그램과 달리, 직접 활성화한 **사내
+GitHub(GitHub Enterprise) 도메인**에서도 동작합니다. GitHub, Inc.와 제휴하지 않은 비공식 프로젝트입니다.
+
+## 기능
+- 이미지를 클릭하면 뷰어가 열립니다. `←`/`→` 이동, `Esc` 닫기, 마우스 휠 또는 `+`/`-` 확대·축소,
+  드래그로 이동, 더블클릭으로 2배 토글, `0`으로 초기화. Cmd/Ctrl/Shift/Alt 클릭은 기본 동작을 유지합니다.
+- `github.com`은 설치만 하면 바로 동작합니다.
+- 다른 GitHub 호스트는 필요할 때 켭니다. 해당 페이지에서 툴바 아이콘을 우클릭 →
+  **Enable on this domain**. 그 호스트에 대한 권한만 요청하며(`optional_host_permissions`),
+  활성 목록은 Chrome의 권한 목록이 기준입니다. **Disable on this domain**으로 해제합니다.
+- 뷰어가 활성인 페이지에서는 툴바 아이콘이 컬러, 그 외에는 회색으로 보입니다.
+- 툴바 아이콘을 좌클릭하면 **옵션**에서 정한 주소를 엽니다(기본값: 이 프로젝트 페이지).
+  `www.example.com`처럼 스킴 없이 입력해도 되며, `http(s)`만 허용합니다.
+- 이미지를 `<img>`로 표시하므로 이미지 도메인이 따로 있어도 추가 권한이 필요 없습니다.
+
+## 설치 / 개발
+빌드가 필요 없습니다. `chrome://extensions`에서 개발자 모드를 켜고 **압축해제된 확장 프로그램을 로드**로
+이 폴더를 선택하세요.
+
+## 배포
+원본 아트워크는 `design/*.svg`이고 PNG는 `icons/`에 있습니다. `manifest.json`, `src/`, `icons/`를 zip으로
+묶어 Chrome 웹 스토어에 올립니다. 개인정보처리방침은 [PRIVACY.md](PRIVACY.md)를 사용합니다.
+
+## 라이선스
+아직 지정하지 않았습니다.

@@ -1,18 +1,33 @@
+<p align="center"><img src="design/icon.svg" width="128" alt="Floating Image Viewer for GitHub icon"></p>
+
 # Floating Image Viewer for GitHub
 
-Unofficial Chrome (MV3) extension: click an image in a PR/issue/comment to view it in a
-zoomable floating viewer. Unlike similar extensions, you can register **self-hosted GitHub
-(Enterprise)** addresses.
+**English** | [한국어](README.ko.md)
 
-- Click image → viewer. `←`/`→` navigate, `Esc` close, wheel or `+`/`-` zoom, drag to pan,
-  double-click toggles 2×, `0` resets. Modifier-clicks keep default behavior.
-- Right-click the toolbar icon on your GitHub page → "Enable on this domain" (or "Disable"). Enabled hosts are managed via Chrome permissions; list/remove them on the Options page.
-- Left-clicking the toolbar icon opens an address you choose in Options (default: this project page).
+Unofficial Chrome (Manifest V3) extension: click an image in a pull request, issue or comment to
+view it in a zoomable floating viewer. Unlike similar extensions, it also works on **self-hosted
+GitHub (GitHub Enterprise)** domains that you enable yourself. Not affiliated with GitHub, Inc.
+
+## Features
+- Click an image → floating viewer. `←`/`→` navigate, `Esc` closes, mouse wheel or `+`/`-` zoom,
+  drag to pan, double-click toggles 2×, `0` resets. Modifier-clicks (Cmd/Ctrl/Shift/Alt) keep the
+  default behavior.
+- Works on `github.com` out of the box.
+- Enable any other GitHub host on demand: open its page, right-click the toolbar icon →
+  **Enable on this domain**. Only that host is granted (`optional_host_permissions`); Chrome's
+  permission list is the single source of truth. Use **Disable on this domain** to revoke.
+- The toolbar icon is colored where the viewer is active and gray elsewhere.
+- Left-clicking the toolbar icon opens an address you choose in **Options** (default: this
+  project's page). `www.example.com` is accepted; only `http(s)` is allowed.
 - Images are shown via `<img>`, so a separate image domain needs no extra permission.
 
-## Develop
-No build step. `chrome://extensions` → Developer mode → Load unpacked → this folder.
+## Install / develop
+No build step. Open `chrome://extensions`, enable Developer mode, **Load unpacked**, and select
+this folder.
 
 ## Publish
-Source art: `design/*.svg` (PNGs in `icons/`). Zip the contents (`manifest.json`, `src/`, `icons/`) and upload to the Chrome Web Store.
-Use [PRIVACY.md](PRIVACY.md) as the privacy policy. Mention "unofficial, not affiliated with GitHub".
+Source art: `design/*.svg` (PNGs in `icons/`). Zip `manifest.json`, `src/`, `icons/` and upload to
+the Chrome Web Store. Use [PRIVACY.md](PRIVACY.md) as the privacy policy.
+
+## License
+Not yet specified.
