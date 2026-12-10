@@ -13,3 +13,19 @@ export function patternOf(url) {
     return null;
   }
 }
+
+export const DEFAULT_TARGET = "https://github.com/plaonn/floating-image-viewer-for-github";
+
+export function isHttpUrl(s) {
+  try {
+    return /^https?:$/.test(new URL(s).protocol);
+  } catch {
+    return false;
+  }
+}
+
+// User-configured toolbar-click address, falling back to the project page.
+export async function targetUrl() {
+  const { target } = await chrome.storage.sync.get("target");
+  return target && isHttpUrl(target) ? target : DEFAULT_TARGET;
+}

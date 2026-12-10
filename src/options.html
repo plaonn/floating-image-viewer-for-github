@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Floating Image Viewer for GitHub – Options</title>
+<style>
+  body { font: 14px system-ui, sans-serif; max-width: 600px; margin: 32px auto; padding: 0 16px; }
+  input { width: 380px; padding: 6px; }
+  li { margin: 6px 0; word-break: break-all; }
+  #msg { color: #b00; min-height: 1.2em; }
+  small { color: #666; }
+</style>
+<h2>Toolbar icon click</h2>
+<p>Left-clicking the toolbar icon opens this address in a new tab. Leave empty to use the default
+(this project's page).</p>
+<form id="form">
+  <input id="target" type="url" placeholder="https://github.example.com">
+  <button>Save</button> <button type="button" id="reset">Reset to default</button>
+</form>
+<p><small>Default: <span id="default"></span></small></p>
+<p id="msg"></p>
+
+<h2>Enabled hosts</h2>
+<p><small><code>github.com</code> is always enabled. To enable another host, open its page and
+right-click the toolbar icon → “Enable on this domain”.</small></p>
+<ul id="list"></ul>
+<script type="module" src="options.js"></script>

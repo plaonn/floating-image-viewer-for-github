@@ -6,7 +6,8 @@ zoomable floating viewer. Unlike similar extensions, you can register **self-hos
 
 - Click image → viewer. `←`/`→` navigate, `Esc` close, wheel or `+`/`-` zoom, drag to pan,
   double-click toggles 2×, `0` resets. Modifier-clicks keep default behavior.
-- Click the toolbar icon on your GitHub page → "Enable on this domain" (or right-click the icon for the same menu). The popup also lists and removes enabled hosts.
+- Right-click the toolbar icon on your GitHub page → "Enable on this domain" (or "Disable"). Enabled hosts are managed via Chrome permissions; list/remove them on the Options page.
+- Left-clicking the toolbar icon opens an address you choose in Options (default: this project page).
 - Images are shown via `<img>`, so a separate image domain needs no extra permission.
 
 ## Develop

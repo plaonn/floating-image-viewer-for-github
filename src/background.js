@@ -1,4 +1,4 @@
-import { enabledPatterns, patternOf } from "./hosts.js";
+import { enabledPatterns, patternOf, targetUrl } from "./hosts.js";
 
 // Registers the content script on every host the user granted.
 // github.com itself is covered statically by manifest.json.
@@ -50,3 +50,6 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     if (tab?.id) chrome.tabs.reload(tab.id);
   }
 });
+
+// Left-click the toolbar icon → open the configured address (default: this project's page).
+chrome.action.onClicked.addListener(async () => chrome.tabs.create({ url: await targetUrl() }));
