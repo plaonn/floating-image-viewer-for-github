@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="9.75 14 112 112">
   <defs><clipPath id="lens"><circle cx="54" cy="64" r="27"/></clipPath></defs>
   <!-- handle first, so the lens ring covers its start -->
-  <path d="M78 88 L108 118" stroke="#6e7781" stroke-width="14" stroke-linecap="round"/>
-  <g fill="#8c959f" stroke="#8c959f" stroke-width="10" stroke-linejoin="round">
+  <path d="M78 88 L108 118" stroke="#8a929b" stroke-width="14" stroke-linecap="round"/>
+  <g fill="#a3abb4" stroke="#a3abb4" stroke-width="10" stroke-linejoin="round">
     <polygon points="30,48 32,20 52,36"/><polygon points="78,48 76,20 56,36"/>
   </g>
-  <circle cx="54" cy="64" r="32" fill="#f3f4f6" stroke="#8c959f" stroke-width="11"/>
+  <circle cx="54" cy="64" r="32" fill="#f3f4f6" stroke="#a3abb4" stroke-width="11"/>
   <g clip-path="url(#lens)">
     <circle cx="66" cy="52" r="6" fill="#c4c9cf"/>
-    <polygon points="20,96 20,92 44,68 58,84 68,74 90,96" fill="#8c959f"/>
+    <polygon points="20,96 20,92 44,68 58,84 68,74 90,96" fill="#a3abb4"/>
   </g>
 </svg>
