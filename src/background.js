@@ -65,7 +65,6 @@ const colorize = (tabId) =>
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
   if (msg?.type !== "active" || sender.tab?.id == null) return;
-  console.log("[fiv] active", sender.tab.id, sender.url);
   activeTabs.set(sender.tab.id, new URL(sender.url).origin);
   colorize(sender.tab.id);
 });
