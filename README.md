@@ -24,6 +24,9 @@ GitHub (GitHub Enterprise)** domains that you enable yourself. Not affiliated wi
 - Click an image → floating viewer. `←`/`→` navigate, `Esc` closes, mouse wheel or `+`/`-` zoom,
   drag to pan, double-click toggles 2×, `0` resets. Modifier-clicks (Cmd/Ctrl/Shift/Alt) keep the
   default behavior.
+- Linked images (external links, badges, or GitHub's original image link) show a top-right `↗`
+  button on hover and inside the viewer so you can open the original link in one click without
+  giving up the floating viewer.
 - Works on `github.com` out of the box.
 - Enable any other GitHub host on demand: open its page, right-click the toolbar icon →
   **Enable on this domain**. Only that host is granted (`optional_host_permissions`); Chrome's

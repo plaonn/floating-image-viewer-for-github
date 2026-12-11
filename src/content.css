@@ -4,5 +4,18 @@
   transform-origin: center center; -webkit-user-drag: none; background: #fff; }
 #fiv-overlay .fiv-counter { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
   color: #fff; font: 13px system-ui, sans-serif; background: rgba(0,0,0,.5); padding: 2px 10px; border-radius: 10px; }
-#fiv-overlay .fiv-close { position: fixed; top: 12px; right: 18px; color: #fff; font-size: 28px;
-  cursor: pointer; background: none; border: 0; }
+#fiv-overlay .fiv-actions { position: fixed; top: 14px; right: 16px; display: flex; gap: 8px; }
+#fiv-overlay .fiv-btn { width: 34px; height: 34px; padding: 0; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center; color: #fff;
+  background: rgba(24,24,27,.72); border: 1px solid rgba(255,255,255,.22); border-radius: 8px;
+  backdrop-filter: blur(4px); text-decoration: none; cursor: pointer;
+  transition: background .12s ease, border-color .12s ease; }
+#fiv-overlay .fiv-btn:hover { background: rgba(24,24,27,.92); border-color: rgba(255,255,255,.4); color: #fff; }
+#fiv-hover-link { position: fixed; z-index: 2147483646; width: 26px; height: 26px;
+  display: inline-flex; align-items: center; justify-content: center; color: #fff;
+  background: rgba(24,24,27,.82); border: 1px solid rgba(255,255,255,.26); border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.28); backdrop-filter: blur(4px);
+  text-decoration: none; cursor: pointer; transition: transform .1s ease, background .1s ease; }
+#fiv-hover-link.fiv-compact { width: 22px; height: 22px; border-radius: 5px; }
+#fiv-hover-link:hover { background: rgba(24,24,27,.96); color: #fff; transform: scale(1.06); }
+#fiv-hover-link[hidden], #fiv-overlay .fiv-btn[hidden] { display: none; }
