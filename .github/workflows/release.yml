@@ -1,0 +1,131 @@
+name: Release & Publish to Chrome Web Store
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      skip_github_release:
+        description: "Skip creating/updating the GitHub Release (Chrome Web Store publish only)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate manifest version and syntax
+        id: meta
+        run: |
+          VERSION="$(node -p 'JSON.parse(require("fs").readFileSync("manifest.json","utf8")).version')"
+          TAG="v${VERSION}"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" != "${TAG}" ]]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match manifest.json version (${VERSION})."
+            exit 1
+          fi
+          node --check src/content.js
+          node --check src/background.js
+          node --check src/hosts.js
+          node --check src/options.js
+          ZIP="floating-image-viewer-for-github-${TAG}.zip"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "zip=${ZIP}" >> "$GITHUB_OUTPUT"
+
+      - name: Package extension zip
+        run: |
+          zip -r "${{ steps.meta.outputs.zip }}" manifest.json _locales src icons -x '*.DS_Store'
+          unzip -l "${{ steps.meta.outputs.zip }}"
+
+      - name: Create or update GitHub Release
+        if: ${{ !inputs.skip_github_release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          ZIP: ${{ steps.meta.outputs.zip }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP" --clobber
+          else
+            gh release create "$TAG" "$ZIP" --title "$TAG" --generate-notes
+          fi
+
+      - name: Upload and publish to Chrome Web Store (API v2)
+        env:
+          CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+          CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+          CHROME_CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
+          CHROME_CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
+          CHROME_REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
+          ZIP: ${{ steps.meta.outputs.zip }}
+        run: |
+          set -euo pipefail
+
+          for var in CHROME_PUBLISHER_ID CHROME_EXTENSION_ID CHROME_CLIENT_ID CHROME_CLIENT_SECRET CHROME_REFRESH_TOKEN; do
+            if [[ -z "${!var:-}" ]]; then
+              echo "::error::Missing required GitHub Secret: ${var}"
+              exit 1
+            fi
+          done
+
+          TOKEN_RESP="$(curl -sS -X POST https://oauth2.googleapis.com/token \
+            -d "client_id=${CHROME_CLIENT_ID}" \
+            -d "client_secret=${CHROME_CLIENT_SECRET}" \
+            -d "refresh_token=${CHROME_REFRESH_TOKEN}" \
+            -d "grant_type=refresh_token")"
+
+          ACCESS_TOKEN="$(printf '%s' "$TOKEN_RESP" | jq -r '.access_token // empty')"
+          if [[ -z "$ACCESS_TOKEN" ]]; then
+            echo "::error::Failed to obtain OAuth access token."
+            printf '%s\n' "$TOKEN_RESP" | jq 'del(.access_token)'
+            exit 1
+          fi
+          echo "::add-mask::${ACCESS_TOKEN}"
+
+          ITEM_PATH="publishers/${CHROME_PUBLISHER_ID}/items/${CHROME_EXTENSION_ID}"
+
+          UPLOAD_RESP="$(curl -sS -X POST \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            -H "Content-Type: application/zip" \
+            --data-binary "@${ZIP}" \
+            "https://chromewebstore.googleapis.com/upload/v2/${ITEM_PATH}:upload")"
+
+          echo "Upload response: ${UPLOAD_RESP}"
+          UPLOAD_STATE="$(printf '%s' "$UPLOAD_RESP" | jq -r '.uploadState // empty')"
+
+          if [[ "$UPLOAD_STATE" == "IN_PROGRESS" ]]; then
+            for _ in $(seq 1 12); do
+              sleep 5
+              STATUS_RESP="$(curl -sS -X GET \
+                -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+                "https://chromewebstore.googleapis.com/v2/${ITEM_PATH}:fetchStatus")"
+              UPLOAD_STATE="$(printf '%s' "$STATUS_RESP" | jq -r '.lastAsyncUploadState // .uploadState // empty')"
+              echo "Polled upload state: ${UPLOAD_STATE}"
+              [[ "$UPLOAD_STATE" != "IN_PROGRESS" ]] && break
+            done
+          fi
+
+          if [[ "$UPLOAD_STATE" != "SUCCEEDED" ]]; then
+            echo "::error::Chrome Web Store upload did not succeed (state=${UPLOAD_STATE:-unknown})."
+            exit 1
+          fi
+
+          PUBLISH_RESP="$(curl -sS -X POST \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d '{}' \
+            "https://chromewebstore.googleapis.com/v2/${ITEM_PATH}:publish")"
+
+          echo "Publish response: ${PUBLISH_RESP}"
+          PUB_STATE="$(printf '%s' "$PUBLISH_RESP" | jq -r '.state // empty')"
+          if [[ -z "$PUB_STATE" ]]; then
+            echo "::error::Chrome Web Store publish call failed."
+            exit 1
+          fi
