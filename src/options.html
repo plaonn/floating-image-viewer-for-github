@@ -1,31 +1,38 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Floating Image Viewer for GitHub – Options</title>
-<style>
-  body { font: 14px system-ui, sans-serif; max-width: 600px; margin: 32px auto; padding: 0 16px; }
-  input { width: 380px; max-width: 100%; padding: 6px; box-sizing: border-box; }
-  label { display: block; margin-bottom: 4px; }
-  li { margin: 6px 0; word-break: break-all; }
-  #msg { color: #b00; min-height: 1.2em; }
-  small { color: #666; }
-</style>
+<link rel="stylesheet" href="options.css">
 <!-- Visible text comes from _locales via options.js (data-i18n); the English here is only a
      fallback shown if localization is unavailable. -->
-<h2 data-i18n="optionsToolbarHeading">Toolbar icon click</h2>
-<p data-i18n="optionsToolbarHelp">Left-clicking the toolbar icon opens this address in a new tab. Leave empty to use the default
-(this project's page).</p>
-<form id="form">
-  <label for="target" data-i18n="optionsTargetLabel">Address to open</label>
-  <input id="target" placeholder="github.example.com or https://…" data-i18n-placeholder="optionsTargetPlaceholder"
-    aria-describedby="msg">
-  <button data-i18n="optionsSave">Save</button> <button type="button" id="reset" data-i18n="optionsReset">Reset to default</button>
-</form>
-<p><small id="default-line">Default: <span id="default"></span></small></p>
-<p id="msg" role="alert"></p>
+<header class="page-header">
+  <img src="../icons/icon48.png" width="40" height="40" alt="">
+  <h1 data-i18n="extName">Floating Image Viewer for GitHub</h1>
+</header>
+<main>
+  <section class="panel" aria-labelledby="toolbar-heading">
+    <h2 id="toolbar-heading" data-i18n="optionsToolbarHeading">Toolbar icon click</h2>
+    <p class="help" data-i18n="optionsToolbarHelp">Left-clicking the toolbar icon opens this address in a new tab. Leave
+      empty to use the default (this project's page).</p>
+    <form id="form">
+      <label for="target" data-i18n="optionsTargetLabel">Address to open</label>
+      <input id="target" placeholder="github.example.com or https://…" data-i18n-placeholder="optionsTargetPlaceholder"
+        aria-describedby="msg">
+      <p class="hint"><small id="default-line">Default: <span id="default"></span></small></p>
+      <p id="msg" role="alert"></p>
+      <div class="actions">
+        <button class="primary" data-i18n="optionsSave">Save</button>
+        <button type="button" id="reset" class="quiet" data-i18n="optionsReset">Reset to default</button>
+      </div>
+    </form>
+  </section>
 
-<h2 data-i18n="optionsHostsHeading">Enabled hosts</h2>
-<p><small id="hosts-help"><code>github.com</code> is always enabled. To enable another host, open its page and
-right-click the toolbar icon → “Enable on this domain”.</small></p>
-<ul id="list"></ul>
+  <section class="panel" aria-labelledby="hosts-heading">
+    <h2 id="hosts-heading" data-i18n="optionsHostsHeading">Enabled hosts</h2>
+    <p class="help"><small id="hosts-help"><code>github.com</code> is always enabled. To enable another host, open its
+      page and right-click the toolbar icon → “Enable on this domain”.</small></p>
+    <ul id="list"></ul>
+  </section>
+</main>
 <script type="module" src="options.js"></script>

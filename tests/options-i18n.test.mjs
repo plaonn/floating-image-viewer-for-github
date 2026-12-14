@@ -253,6 +253,11 @@ describe("locale files and manifest", () => {
       for (const imp of src[f].matchAll(/from "\.\/([^"]+)"/g)) refs.push(`src/${imp[1]}`);
     }
     refs.push("src/hosts.js");
+    // Local assets of the options page (stylesheet, header icon); remote URLs are not allowed.
+    for (const [, url] of src["src/options.html"].matchAll(/(?:href|src)="([^"]+)"/g)) {
+      assert.ok(!/^[a-z]+:|^\/\//i.test(url), `remote asset in options.html: ${url}`);
+      refs.push(path.posix.normalize(`src/${url}`));
+    }
     for (const r of refs) {
       assert.ok(/^(manifest\.json|_locales|src|icons)\//.test(r) || r === "manifest.json", `outside package dirs: ${r}`);
       assert.ok(existsSync(path.join(EXT_DIR, r)), `missing ${r}`);
