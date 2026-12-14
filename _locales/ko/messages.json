@@ -12,5 +12,95 @@
   "captionLess": {
     "message": "접기",
     "description": "Button that collapses an expanded image description in the viewer"
+  },
+  "langCode": {
+    "message": "ko",
+    "description": "BCP 47 language code of this translation; used for the options page lang attribute"
+  },
+  "optionsTitle": {
+    "message": "Floating Image Viewer for GitHub – 옵션",
+    "description": "Options page title"
+  },
+  "optionsToolbarHeading": {
+    "message": "툴바 아이콘 클릭",
+    "description": "Options heading for the toolbar click address"
+  },
+  "optionsToolbarHelp": {
+    "message": "툴바 아이콘을 좌클릭하면 이 주소를 새 탭에서 엽니다. 비워 두면 기본값(이 프로젝트 페이지)을 사용합니다.",
+    "description": "Help text under the toolbar heading"
+  },
+  "optionsTargetLabel": {
+    "message": "열 주소",
+    "description": "Visible label of the address input"
+  },
+  "optionsTargetPlaceholder": {
+    "message": "github.example.com 또는 https://…",
+    "description": "Placeholder of the address input"
+  },
+  "optionsSave": {
+    "message": "저장",
+    "description": "Save button"
+  },
+  "optionsReset": {
+    "message": "기본값으로 재설정",
+    "description": "Reset button"
+  },
+  "optionsDefault": {
+    "message": "기본값: $URL$",
+    "description": "Shows the default address; $URL$ is inserted as text",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://github.com/plaonn/floating-image-viewer-for-github"
+      }
+    }
+  },
+  "optionsInvalidUrl": {
+    "message": "http(s) 주소만 사용할 수 있습니다.",
+    "description": "Error for a non-http(s) address"
+  },
+  "optionsHostsHeading": {
+    "message": "활성화된 호스트",
+    "description": "Options heading for enabled hosts"
+  },
+  "optionsHostsHelp": {
+    "message": "$GITHUB$은(는) 항상 활성화되어 있습니다. 다른 호스트를 활성화하려면 해당 페이지를 열고 툴바 아이콘을 우클릭 → “$MENU$”를 선택하세요.",
+    "description": "Help for enabling hosts; $GITHUB$ is the inline-code host name, $MENU$ the context menu label",
+    "placeholders": {
+      "github": {
+        "content": "$1",
+        "example": "github.com"
+      },
+      "menu": {
+        "content": "$2",
+        "example": "Enable on this domain"
+      }
+    }
+  },
+  "optionsNoHosts": {
+    "message": "(없음)",
+    "description": "Shown when no extra host is enabled"
+  },
+  "optionsRemove": {
+    "message": "제거",
+    "description": "Button removing an enabled host"
+  },
+  "optionsRemoveHost": {
+    "message": "$HOST$ 제거",
+    "description": "Accessible name of the remove button",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "https://ghe.example.com"
+      }
+    }
+  },
+  "menuEnable": {
+    "message": "이 도메인에서 사용",
+    "description": "Toolbar icon context menu: grant this site"
+  },
+  "menuDisable": {
+    "message": "이 도메인에서 사용 안 함",
+    "description": "Toolbar icon context menu: revoke this site"
   }
 }

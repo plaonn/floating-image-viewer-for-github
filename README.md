@@ -35,6 +35,7 @@ GitHub (GitHub Enterprise)** domains that you enable yourself. Not affiliated wi
   **Enable on this domain**. Only that host is granted (`optional_host_permissions`); Chrome's
   permission list is the single source of truth. Use **Disable on this domain** to revoke.
 - The toolbar icon is colored where the viewer is active and gray elsewhere.
+- The options page and toolbar menu follow Chrome's UI language: Korean for Korean, English otherwise.
 - Left-clicking the toolbar icon opens an address you choose in **Options** (default: this
   project's page). `www.example.com` is accepted; only `http(s)` is allowed.
 - Images are shown via `<img>`, so a separate image domain needs no extra permission.

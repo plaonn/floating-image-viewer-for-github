@@ -12,5 +12,95 @@
   "captionLess": {
     "message": "Less",
     "description": "Button that collapses an expanded image description in the viewer"
+  },
+  "langCode": {
+    "message": "en",
+    "description": "BCP 47 language code of this translation; used for the options page lang attribute"
+  },
+  "optionsTitle": {
+    "message": "Floating Image Viewer for GitHub – Options",
+    "description": "Options page title"
+  },
+  "optionsToolbarHeading": {
+    "message": "Toolbar icon click",
+    "description": "Options heading for the toolbar click address"
+  },
+  "optionsToolbarHelp": {
+    "message": "Left-clicking the toolbar icon opens this address in a new tab. Leave empty to use the default (this project's page).",
+    "description": "Help text under the toolbar heading"
+  },
+  "optionsTargetLabel": {
+    "message": "Address to open",
+    "description": "Visible label of the address input"
+  },
+  "optionsTargetPlaceholder": {
+    "message": "github.example.com or https://…",
+    "description": "Placeholder of the address input"
+  },
+  "optionsSave": {
+    "message": "Save",
+    "description": "Save button"
+  },
+  "optionsReset": {
+    "message": "Reset to default",
+    "description": "Reset button"
+  },
+  "optionsDefault": {
+    "message": "Default: $URL$",
+    "description": "Shows the default address; $URL$ is inserted as text",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://github.com/plaonn/floating-image-viewer-for-github"
+      }
+    }
+  },
+  "optionsInvalidUrl": {
+    "message": "Only http(s) addresses are allowed.",
+    "description": "Error for a non-http(s) address"
+  },
+  "optionsHostsHeading": {
+    "message": "Enabled hosts",
+    "description": "Options heading for enabled hosts"
+  },
+  "optionsHostsHelp": {
+    "message": "$GITHUB$ is always enabled. To enable another host, open its page and right-click the toolbar icon → “$MENU$”.",
+    "description": "Help for enabling hosts; $GITHUB$ is the inline-code host name, $MENU$ the context menu label",
+    "placeholders": {
+      "github": {
+        "content": "$1",
+        "example": "github.com"
+      },
+      "menu": {
+        "content": "$2",
+        "example": "Enable on this domain"
+      }
+    }
+  },
+  "optionsNoHosts": {
+    "message": "(none)",
+    "description": "Shown when no extra host is enabled"
+  },
+  "optionsRemove": {
+    "message": "Remove",
+    "description": "Button removing an enabled host"
+  },
+  "optionsRemoveHost": {
+    "message": "Remove $HOST$",
+    "description": "Accessible name of the remove button",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "https://ghe.example.com"
+      }
+    }
+  },
+  "menuEnable": {
+    "message": "Enable on this domain",
+    "description": "Toolbar icon context menu: grant this site"
+  },
+  "menuDisable": {
+    "message": "Disable on this domain",
+    "description": "Toolbar icon context menu: revoke this site"
   }
 }

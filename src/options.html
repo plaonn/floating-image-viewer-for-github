@@ -1,25 +1,31 @@
 <!doctype html>
+<html lang="en">
 <meta charset="utf-8">
 <title>Floating Image Viewer for GitHub – Options</title>
 <style>
   body { font: 14px system-ui, sans-serif; max-width: 600px; margin: 32px auto; padding: 0 16px; }
-  input { width: 380px; padding: 6px; }
+  input { width: 380px; max-width: 100%; padding: 6px; box-sizing: border-box; }
+  label { display: block; margin-bottom: 4px; }
   li { margin: 6px 0; word-break: break-all; }
   #msg { color: #b00; min-height: 1.2em; }
   small { color: #666; }
 </style>
-<h2>Toolbar icon click</h2>
-<p>Left-clicking the toolbar icon opens this address in a new tab. Leave empty to use the default
+<!-- Visible text comes from _locales via options.js (data-i18n); the English here is only a
+     fallback shown if localization is unavailable. -->
+<h2 data-i18n="optionsToolbarHeading">Toolbar icon click</h2>
+<p data-i18n="optionsToolbarHelp">Left-clicking the toolbar icon opens this address in a new tab. Leave empty to use the default
 (this project's page).</p>
 <form id="form">
-  <input id="target" placeholder="github.example.com or https://…">
-  <button>Save</button> <button type="button" id="reset">Reset to default</button>
+  <label for="target" data-i18n="optionsTargetLabel">Address to open</label>
+  <input id="target" placeholder="github.example.com or https://…" data-i18n-placeholder="optionsTargetPlaceholder"
+    aria-describedby="msg">
+  <button data-i18n="optionsSave">Save</button> <button type="button" id="reset" data-i18n="optionsReset">Reset to default</button>
 </form>
-<p><small>Default: <span id="default"></span></small></p>
-<p id="msg"></p>
+<p><small id="default-line">Default: <span id="default"></span></small></p>
+<p id="msg" role="alert"></p>
 
-<h2>Enabled hosts</h2>
-<p><small><code>github.com</code> is always enabled. To enable another host, open its page and
+<h2 data-i18n="optionsHostsHeading">Enabled hosts</h2>
+<p><small id="hosts-help"><code>github.com</code> is always enabled. To enable another host, open its page and
 right-click the toolbar icon → “Enable on this domain”.</small></p>
 <ul id="list"></ul>
 <script type="module" src="options.js"></script>

@@ -10,12 +10,9 @@
 
 import { test, before, after, describe } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { spawn } from "node:child_process";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import { launchExtensionBrowser } from "./lib/chromium.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const EXT_DIR = path.resolve(process.env.EXT_DIR || ROOT);
@@ -66,64 +63,8 @@ const svg = (id) =>
   `<rect width="1600" height="1000" fill="#3b82f6"/><text x="80" y="200" font-size="120" fill="#fff">${id}</text></svg>`;
 
 async function launch(lang) {
-  // Spawn Playwright's bundled Chromium directly (headless, throwaway profile) so the
-  // UI locale can be forced, then attach over CDP. macOS Chromium ignores --lang and
-  // reads AppleLanguages, which Playwright's launcher refuses as a positional arg.
-  const profile = await mkdtemp(path.join(tmpdir(), "fiv-test-profile-"));
-  const proc = spawn(chromium.executablePath(), [
-    "--headless",
-    "--remote-debugging-port=0",
-    `--user-data-dir=${profile}`,
-    `--disable-extensions-except=${EXT_DIR}`,
-    `--load-extension=${EXT_DIR}`,
-    `--lang=${lang}`,
-    "--no-first-run",
-    "--no-default-browser-check",
-    "--disable-sync",
-    "--password-store=basic",
-    "--use-mock-keychain",
-    "--window-size=1280,800",
-    // Hermetic: no DNS at all. Fixture requests are answered by context.route below.
-    "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
-    "--disable-background-networking",
-    "--disable-component-update",
-    // Last on purpose: Chromium also reads this pair as its single start-up target.
-    ...(process.platform === "darwin" ? ["-AppleLanguages", `(${lang})`] : ["about:blank"]),
-  ], { stdio: "ignore" });
-  const exited = new Promise((r) => (proc.exitCode !== null ? r() : proc.once("exit", r)));
-  const dispose = async () => {
-    // Prefer a graceful shutdown (attach() asks via CDP) so renderer helpers exit with it.
-    const timedOut = await Promise.race([exited.then(() => false), new Promise((r) => setTimeout(r, 5000, true).unref())]);
-    if (timedOut) {
-      proc.kill();
-      await exited;
-    }
-    await rm(profile, { recursive: true, force: true });
-  };
-  try {
-    return await attach(proc, profile, dispose);
-  } catch (e) {
-    await dispose();
-    throw e;
-  }
-}
-
-async function attach(proc, profile, dispose) {
-  const portFile = path.join(profile, "DevToolsActivePort");
-  let port;
-  for (let i = 0; i < 200 && !port; i++) {
-    port = await readFile(portFile, "utf8").then((t) => t.split("\n")[0]).catch(() => null);
-    if (!port) await new Promise((r) => setTimeout(r, 50));
-  }
-  if (!port) throw new Error("Chromium did not start");
-  const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
-  const context = browser.contexts()[0];
-  // Content scripts are registered once the extension is up; pages loaded before that
-  // would never get the viewer.
-  const ours = (w) => /^chrome-extension:\/\/[a-p]{32}\/src\/background\.js$/.test(w.url());
-  if (!context.serviceWorkers().some(ours)) {
-    await context.waitForEvent("serviceworker", { predicate: ours, timeout: 10000 });
-  }
+  const b = await launchExtensionBrowser({ extDir: EXT_DIR, lang });
+  const { context } = b;
   await context.route("**/*", (route) => {
     const url = new URL(route.request().url());
     if (url.origin === "https://github.com" && url.pathname === "/fiv-test/issue") {
@@ -133,15 +74,7 @@ async function attach(proc, profile, dispose) {
     if (m) return route.fulfill({ status: 200, contentType: "image/svg+xml", body: svg(m[1]) });
     return route.abort();
   });
-  return {
-    context,
-    async close() {
-      await browser.newBrowserCDPSession()
-        .then((cdp) => cdp.send("Browser.close"))
-        .catch(() => {});
-      await dispose();
-    },
-  };
+  return b;
 }
 
 async function openPage(context, viewport = { width: 1280, height: 800 }) {

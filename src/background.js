@@ -34,11 +34,19 @@ chrome.permissions.onAdded.addListener(async ({ origins = [] }) => {
 });
 
 // Right-click the toolbar icon on a page → enable/disable the viewer for that domain.
+// Titles follow Chrome's UI language (ko, else en); rebuilt on startup so a language change
+// is picked up after a browser restart.
+const msg = (key, fallback) => chrome.i18n.getMessage(key) || fallback;
+async function createMenus() {
+  await chrome.contextMenus.removeAll();
+  chrome.contextMenus.create({ id: "enable", title: msg("menuEnable", "Enable on this domain"), contexts: ["action"] });
+  chrome.contextMenus.create({ id: "disable", title: msg("menuDisable", "Disable on this domain"), contexts: ["action"] });
+}
 chrome.runtime.onInstalled.addListener(() => {
   sync();
-  chrome.contextMenus.create({ id: "enable", title: "Enable on this domain", contexts: ["action"] });
-  chrome.contextMenus.create({ id: "disable", title: "Disable on this domain", contexts: ["action"] });
+  createMenus();
 });
+chrome.runtime.onStartup.addListener(createMenus);
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const pattern = patternOf(info.pageUrl || tab?.url);

@@ -30,8 +30,10 @@ GitHub(GitHub Enterprise) 도메인**에서도 동작합니다. GitHub, Inc.와 
   `↗` 버튼이 표시되어, 플로팅 뷰어 경험을 유지하면서도 원클릭으로 원래 링크를 열 수 있습니다.
 - `github.com`은 설치만 하면 바로 동작합니다.
 - 다른 GitHub 호스트는 필요할 때 켭니다. 해당 페이지에서 툴바 아이콘을 우클릭 →
-  **Enable on this domain**. 그 호스트에 대한 권한만 요청하며(`optional_host_permissions`),
-  활성 목록은 Chrome의 권한 목록이 기준입니다. **Disable on this domain**으로 해제합니다.
+  **이 도메인에서 사용**(영어 UI: *Enable on this domain*). 그 호스트에 대한 권한만 요청하며
+  (`optional_host_permissions`), 활성 목록은 Chrome의 권한 목록이 기준입니다.
+  **이 도메인에서 사용 안 함**(*Disable on this domain*)으로 해제합니다.
+- 옵션 페이지와 툴바 메뉴는 Chrome UI 언어가 한국어면 한국어로, 그 밖의 언어에서는 영어로 표시됩니다.
 - 뷰어가 활성인 페이지에서는 툴바 아이콘이 컬러, 그 외에는 회색으로 보입니다.
 - 툴바 아이콘을 좌클릭하면 **옵션**에서 정한 주소를 엽니다(기본값: 이 프로젝트 페이지).
   `www.example.com`처럼 스킴 없이 입력해도 되며, `http(s)`만 허용합니다.
