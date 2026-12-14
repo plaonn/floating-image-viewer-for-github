@@ -108,8 +108,10 @@
   // The caption only shows the source image's own alt text, as plain text. The stage
   // above it shrinks to make room, so the description never covers the image.
   function setCaptionExpanded(expanded) {
+    if (expanded && !captionExpanded) footer.style.setProperty("--fiv-footer-rest", `${footer.offsetHeight}px`);
     captionExpanded = expanded;
     caption.classList.toggle("fiv-expanded", expanded);
+    overlay.classList.toggle("fiv-caption-expanded", expanded);
     captionToggle.setAttribute("aria-expanded", String(expanded));
     captionToggle.textContent = expanded ? msg("captionLess", "Less") : msg("captionMore", "More");
     if (!expanded) captionText.scrollTop = 0;

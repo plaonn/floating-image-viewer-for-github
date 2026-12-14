@@ -90,10 +90,13 @@ async function launch(lang) {
     // Last on purpose: Chromium also reads this pair as its single start-up target.
     ...(process.platform === "darwin" ? ["-AppleLanguages", `(${lang})`] : ["about:blank"]),
   ], { stdio: "ignore" });
+  const exited = new Promise((r) => (proc.exitCode !== null ? r() : proc.once("exit", r)));
   const dispose = async () => {
-    if (proc.exitCode === null && proc.signalCode === null) {
+    // Prefer a graceful shutdown (attach() asks via CDP) so renderer helpers exit with it.
+    const timedOut = await Promise.race([exited.then(() => false), new Promise((r) => setTimeout(r, 5000, true).unref())]);
+    if (timedOut) {
       proc.kill();
-      await new Promise((r) => proc.once("exit", r));
+      await exited;
     }
     await rm(profile, { recursive: true, force: true });
   };
@@ -133,7 +136,9 @@ async function attach(proc, profile, dispose) {
   return {
     context,
     async close() {
-      await browser.close().catch(() => {});
+      await browser.newBrowserCDPSession()
+        .then((cdp) => cdp.send("Browser.close"))
+        .catch(() => {});
       await dispose();
     },
   };
@@ -630,6 +635,47 @@ describe("overlay caption (en)", () => {
     }
     await page.close();
   });
+});
+
+describe("overlay caption: short viewports", { skip: ONLY_BASELINE }, () => {
+  let browser;
+  before(async () => { browser = await launch("en"); });
+  after(async () => { await browser?.close(); });
+
+  for (const vp of [{ width: 800, height: 300 }, { width: 360, height: 240 }, { width: 360, height: 150 }]) {
+    test(`${vp.width}x${vp.height}: rest keeps two full lines; expanding never shrinks text`, async () => {
+      const page = await openPage(browser.context, vp);
+      await openViewer(page, "huge");
+      let s = await state(page);
+      assert.ok(Math.abs(s.textRect.height - 2 * LINE) < 1, `rest text ${s.textRect.height}`);
+      assert.ok(s.stageRect.height > 0 && s.footerRect.bottom <= s.vh + 0.5);
+      assertImageClearOfCaption(s);
+      const restFooter = s.footerRect.height;
+      await page.click("#fiv-overlay .fiv-caption-toggle");
+      s = await state(page);
+      assert.ok(s.textRect.height >= 2 * LINE - 0.5, `expanded text ${s.textRect.height}`);
+      assert.ok(s.footerRect.height <= Math.max(s.vh / 3, restFooter) + 1, "capped");
+      assert.ok(s.textScrollHeight > s.textClientHeight, "remaining text scrolls");
+      assert.ok(s.textRect.bottom <= s.captionRect.bottom + 0.5, "text inside caption box");
+      const t = await page.locator("#fiv-overlay .fiv-caption-toggle").boundingBox();
+      assert.ok(t.y >= s.textRect.bottom - 0.5 && t.y + t.height <= s.counterRect.top + 0.5, "toggle not overlapping");
+      assertImageClearOfCaption(s);
+      await page.keyboard.press("Escape");
+      // Short one-line caption is shown in full, without a toggle.
+      await openViewer(page, "short");
+      s = await state(page);
+      assert.ok(Math.abs(s.textRect.height - LINE) < 1 && s.textScrollHeight <= s.textClientHeight);
+      assert.equal(s.toggleVisible, false);
+      assertImageClearOfCaption(s);
+      await page.keyboard.press("Escape");
+      // Two-line caption (at 360px) or one-line (at 800px): never clipped, toggle only if > 2 lines.
+      await openViewer(page, "medium");
+      s = await state(page);
+      assert.ok(s.textScrollHeight <= s.textClientHeight + 1 || s.toggleVisible, "clipped without a toggle");
+      assert.ok(s.textRect.height >= Math.min(2 * LINE, s.textScrollHeight) - 0.5);
+      await page.close();
+    });
+  }
 });
 
 describe("overlay caption (ko locale)", { skip: ONLY_BASELINE }, () => {
