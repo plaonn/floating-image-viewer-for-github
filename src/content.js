@@ -14,7 +14,12 @@
   const CLOSE_SVG =
     '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M4 4l8 8"/><path d="M12 4l-8 8"/></svg>';
-  let overlay, imgEl, counter, linkBtn, list = [], index = 0, scale = 1, tx = 0, ty = 0;
+  let overlay, stage, imgEl, footer, caption, captionText, captionToggle, counter, linkBtn,
+    list = [], index = 0, scale = 1, tx = 0, ty = 0, captionExpanded = false;
+
+  const msg = (key, fallback) => {
+    try { return chrome.i18n.getMessage(key) || fallback; } catch { return fallback; }
+  };
 
   const isViewable = (img) =>
     img.closest(BODY_SEL) &&
@@ -100,11 +105,49 @@
     imgEl.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
   }
 
+  // The caption only shows the source image's own alt text, as plain text. The stage
+  // above it shrinks to make room, so the description never covers the image.
+  function setCaptionExpanded(expanded) {
+    captionExpanded = expanded;
+    caption.classList.toggle("fiv-expanded", expanded);
+    captionToggle.setAttribute("aria-expanded", String(expanded));
+    captionToggle.textContent = expanded ? msg("captionLess", "Less") : msg("captionMore", "More");
+    if (!expanded) captionText.scrollTop = 0;
+  }
+
+  // Offer More/Less only when the text really needs more than two lines at the
+  // current width. scrollHeight is the full text height whether clamped or not.
+  function measureCaption() {
+    if (!overlay || caption.hidden) return;
+    const lineHeight = parseFloat(getComputedStyle(captionText).lineHeight) || 19;
+    const overflows = captionText.scrollHeight > lineHeight * 2 + 1;
+    captionToggle.hidden = !overflows;
+    if (!overflows && captionExpanded) setCaptionExpanded(false);
+  }
+
+  function updateCaption(img) {
+    const alt = img.getAttribute("alt");
+    // Keep the source alt on the enlarged image for assistive technology.
+    if (alt === null) imgEl.removeAttribute("alt");
+    else imgEl.setAttribute("alt", alt);
+    const text = (alt || "").trim();
+    captionText.textContent = text;
+    caption.hidden = !text;
+    overlay.classList.toggle("fiv-has-caption", !!text);
+    setCaptionExpanded(false);
+    captionToggle.hidden = true;
+    measureCaption();
+  }
+
+  const captionScrollable = () =>
+    captionExpanded && !caption.hidden && captionText.scrollHeight > captionText.clientHeight;
+
   function show(i) {
     index = (i + list.length) % list.length;
     scale = 1; tx = 0; ty = 0;
     const current = list[index];
     imgEl.src = srcOf(current);
+    updateCaption(current);
     counter.textContent = `${index + 1} / ${list.length}`;
     counter.hidden = list.length < 2;
     const srcLink = linkOf(current);
@@ -120,7 +163,9 @@
   function close() {
     overlay?.remove();
     overlay = null;
+    captionExpanded = false;
     document.removeEventListener("keydown", onKey, true);
+    window.removeEventListener("resize", measureCaption);
   }
 
   function onKey(e) {
@@ -130,6 +175,10 @@
     else if (e.key === "+" || e.key === "=") { scale *= 1.2; apply(); }
     else if (e.key === "-") { scale /= 1.2; apply(); }
     else if (e.key === "0") { scale = 1; tx = ty = 0; apply(); }
+    else if (captionScrollable() && ["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(e.key)) {
+      const step = e.key.startsWith("Page") ? captionText.clientHeight * 0.9 : 40;
+      captionText.scrollBy({ top: e.key.endsWith("Up") ? -step : step });
+    }
     else return;
     e.preventDefault();
     e.stopPropagation();
@@ -143,9 +192,31 @@
 
     overlay = document.createElement("div");
     overlay.id = "fiv-overlay";
+    stage = document.createElement("div");
+    stage.className = "fiv-stage";
     imgEl = document.createElement("img");
+    stage.append(imgEl);
+    footer = document.createElement("div");
+    footer.className = "fiv-footer";
+    caption = document.createElement("div");
+    caption.className = "fiv-caption";
+    caption.hidden = true;
+    captionText = document.createElement("div");
+    captionText.className = "fiv-caption-text";
+    captionText.id = "fiv-caption-text";
+    // The enlarged image already exposes the same alt text; don't announce it twice.
+    captionText.setAttribute("aria-hidden", "true");
+    captionText.tabIndex = -1;
+    captionToggle = document.createElement("button");
+    captionToggle.type = "button";
+    captionToggle.className = "fiv-caption-toggle";
+    captionToggle.setAttribute("aria-controls", captionText.id);
+    captionToggle.hidden = true;
+    captionToggle.addEventListener("click", () => setCaptionExpanded(!captionExpanded));
+    caption.append(captionText, captionToggle);
     counter = document.createElement("div");
     counter.className = "fiv-counter";
+    footer.append(caption, counter);
     const actions = document.createElement("div");
     actions.className = "fiv-actions";
     linkBtn = document.createElement("a");
@@ -161,12 +232,19 @@
     x.innerHTML = CLOSE_SVG;
     x.setAttribute("aria-label", "Close");
     actions.append(linkBtn, x);
-    overlay.append(imgEl, counter, actions);
+    overlay.append(stage, footer, actions);
     document.body.append(overlay);
 
     x.onclick = close;
-    overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay || e.target === stage || e.target === footer) close();
+    });
     overlay.addEventListener("wheel", (e) => {
+      if (caption.contains(e.target)) {
+        // Wheel over the description scrolls the text (when it can), never zooms.
+        if (e.ctrlKey || !captionText.contains(e.target) || !captionScrollable()) e.preventDefault();
+        return;
+      }
       e.preventDefault();
       scale = Math.min(20, Math.max(0.1, scale * (e.deltaY < 0 ? 1.1 : 1 / 1.1)));
       apply();
@@ -185,6 +263,7 @@
     imgEl.addEventListener("dblclick", () => { scale = scale === 1 ? 2 : 1; tx = ty = 0; apply(); });
 
     document.addEventListener("keydown", onKey, true);
+    window.addEventListener("resize", measureCaption, { passive: true });
     show(i);
   }
 

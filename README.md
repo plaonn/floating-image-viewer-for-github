@@ -24,6 +24,9 @@ GitHub (GitHub Enterprise)** domains that you enable yourself. Not affiliated wi
 - Click an image → floating viewer. `←`/`→` navigate, `Esc` closes, mouse wheel or `+`/`-` zoom,
   drag to pan, double-click toggles 2×, `0` resets. Modifier-clicks (Cmd/Ctrl/Shift/Alt) keep the
   default behavior.
+- An image's own alt text is shown as a caption below it, above the counter. Long text is clamped
+  to two lines with a **More**/**Less** toggle (expanded text uses at most about a third of the
+  window and scrolls). Images without alt text show no caption.
 - Linked images (external links, badges, or GitHub's original image link) show a top-right `↗`
   button on hover and inside the viewer so you can open the original link in one click without
   giving up the floating viewer.
@@ -39,6 +42,10 @@ GitHub (GitHub Enterprise)** domains that you enable yourself. Not affiliated wi
 ## Install / develop
 Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/moigncbnjljcfokcngkjdaldfcopckio), or load locally with no build step:
 open `chrome://extensions`, enable Developer mode, **Load unpacked**, and select this folder.
+
+Tests (development only, not packaged): `npm install`, `npx playwright install chromium`, then
+`npm test`. They load this folder as an unpacked extension into Playwright's Chromium with a
+temporary profile and serve a local fixture in place of `github.com`, with no network access.
 
 ## Publish
 Source art: `design/*.svg` (PNGs in `icons/`), store assets in `store/`. Zip `manifest.json`,

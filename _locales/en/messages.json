@@ -4,5 +4,13 @@
   },
   "extDescription": {
     "message": "Zoomable floating image viewer for GitHub & self-hosted GitHub Enterprise PRs/issues. Unofficial; not affiliated with GitHub."
+  },
+  "captionMore": {
+    "message": "More",
+    "description": "Button that expands a long image description in the viewer"
+  },
+  "captionLess": {
+    "message": "Less",
+    "description": "Button that collapses an expanded image description in the viewer"
   }
 }

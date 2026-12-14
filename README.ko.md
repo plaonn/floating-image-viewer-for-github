@@ -23,6 +23,9 @@ GitHub(GitHub Enterprise) 도메인**에서도 동작합니다. GitHub, Inc.와 
 ## 기능
 - 이미지를 클릭하면 뷰어가 열립니다. `←`/`→` 이동, `Esc` 닫기, 마우스 휠 또는 `+`/`-` 확대·축소,
   드래그로 이동, 더블클릭으로 2배 토글, `0`으로 초기화. Cmd/Ctrl/Shift/Alt 클릭은 기본 동작을 유지합니다.
+- 이미지에 원래 있는 대체 텍스트(alt)를 이미지 아래, 번호 위에 설명으로 보여 줍니다. 긴 설명은 두 줄까지만
+  보이고 **더 보기**/**접기**로 펼칩니다(펼친 설명은 창 높이의 약 3분의 1까지 쓰고 스크롤됩니다).
+  대체 텍스트가 없는 이미지는 설명을 표시하지 않습니다.
 - 링크가 걸린 이미지(외부 링크·배지·GitHub 원본 이미지 링크 등)는 마우스를 올렸을 때와 뷰어 상단에
   `↗` 버튼이 표시되어, 플로팅 뷰어 경험을 유지하면서도 원클릭으로 원래 링크를 열 수 있습니다.
 - `github.com`은 설치만 하면 바로 동작합니다.
@@ -38,6 +41,10 @@ GitHub(GitHub Enterprise) 도메인**에서도 동작합니다. GitHub, Inc.와 
 [Chrome 웹 스토어](https://chromewebstore.google.com/detail/moigncbnjljcfokcngkjdaldfcopckio)에서
 설치하거나, 빌드 없이 로컬로 로드할 수 있습니다. `chrome://extensions`에서 개발자 모드를 켜고
 **압축해제된 확장 프로그램을 로드**로 이 폴더를 선택하세요.
+
+테스트(개발용, 패키지에 포함되지 않음): `npm install`, `npx playwright install chromium` 후 `npm test`.
+이 폴더를 압축해제된 확장 프로그램으로 Playwright Chromium의 임시 프로필에 로드하고, `github.com` 대신
+로컬 fixture를 응답하며 네트워크에 접속하지 않습니다.
 
 ## 배포
 원본 아트워크는 `design/*.svg`, PNG는 `icons/`, 스토어용 이미지는 `store/`에 있습니다.

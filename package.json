@@ -1,0 +1,11 @@
+{
+  "name": "floating-image-viewer-for-github-tests",
+  "private": true,
+  "description": "Development-only test harness; not part of the packaged extension.",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

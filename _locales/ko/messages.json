@@ -4,5 +4,13 @@
   },
   "extDescription": {
     "message": "GitHub 및 사내 GitHub Enterprise PR/이슈 이미지를 확대 가능한 플로팅 뷰어로 봅니다. GitHub 공식 확장이 아닙니다."
+  },
+  "captionMore": {
+    "message": "더 보기",
+    "description": "Button that expands a long image description in the viewer"
+  },
+  "captionLess": {
+    "message": "접기",
+    "description": "Button that collapses an expanded image description in the viewer"
   }
 }
