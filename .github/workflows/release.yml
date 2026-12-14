@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       skip_github_release:
-        description: "Skip creating/updating the GitHub Release (Chrome Web Store publish only)"
+        description: "Store-only retry: skip creating/updating the GitHub Release (it must already be published with notes and the zip)"
         type: boolean
         default: false
 
@@ -34,6 +34,10 @@ jobs:
           node --check src/background.js
           node --check src/hosts.js
           node --check src/options.js
+          node --check scripts/release.mjs
+          # Fail closed before anything is published: release-notes/<tag>.md must be tracked
+          # and human-readable (not empty, not just a compare link).
+          node scripts/release.mjs check-notes "$TAG"
           ZIP="floating-image-viewer-for-github-${TAG}.zip"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
@@ -44,18 +48,26 @@ jobs:
           zip -r "${{ steps.meta.outputs.zip }}" manifest.json _locales src icons -x '*.DS_Store'
           unzip -l "${{ steps.meta.outputs.zip }}"
 
+      # Creates the release from release-notes/<tag>.md, or on rerun keeps a matching body,
+      # replaces an empty/compare-only body, and refuses to overwrite a different hand-edited one.
       - name: Create or update GitHub Release
         if: ${{ !inputs.skip_github_release }}
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ steps.meta.outputs.tag }}
           ZIP: ${{ steps.meta.outputs.zip }}
-        run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$ZIP" --clobber
-          else
-            gh release create "$TAG" "$ZIP" --title "$TAG" --generate-notes
-          fi
+        run: node scripts/release.mjs publish "$TAG" "$ZIP"
+
+      # Gate for every run, including skip_github_release retries: the live release must be
+      # published, with a human-readable body and the zip asset, before the Store step.
+      - name: Verify GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          ZIP: ${{ steps.meta.outputs.zip }}
+        run: node scripts/release.mjs verify "$TAG" "$ZIP"
 
       - name: Upload and publish to Chrome Web Store (API v2)
         env:

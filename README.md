@@ -53,5 +53,20 @@ Source art: `design/*.svg` (PNGs in `icons/`), store assets in `store/`. Zip `ma
 `_locales/`, `src/`, `icons/` and upload to the Chrome Web Store. Use [PRIVACY.md](PRIVACY.md) as
 the privacy policy.
 
+### Release checklist
+The `Release & Publish to Chrome Web Store` workflow runs on a `v*` tag push.
+1. Bump `version` in `manifest.json`.
+2. Write `release-notes/vX.Y.Z.md` for users: what changed, whether new permissions are needed,
+   and the compare link (`https://github.com/plaonn/floating-image-viewer-for-github/compare/vPREV...vX.Y.Z`).
+   This file becomes the GitHub release body. A missing, empty, `TODO`, or link-only file fails
+   the workflow before anything is published.
+3. Commit both, push, then tag `vX.Y.Z` and push the tag.
+4. On a rerun, a release body that matches the file, or is empty or only a compare link, is
+   updated safely. If someone edited the body on GitHub, the run stops instead of overwriting
+   it: copy the live body into the notes file and rerun.
+5. The Store step runs only after the live release is published with readable notes and the zip.
+   `skip_github_release` (manual run) is a Store-only retry: it changes nothing on GitHub and
+   still requires that published release.
+
 ## License
 [MIT](LICENSE)

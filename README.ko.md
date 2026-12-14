@@ -53,5 +53,20 @@ GitHub(GitHub Enterprise) 도메인**에서도 동작합니다. GitHub, Inc.와 
 `manifest.json`, `_locales/`, `src/`, `icons/`를 zip으로 묶어 Chrome 웹 스토어에 올립니다.
 개인정보처리방침은 [PRIVACY.md](PRIVACY.md)를 사용합니다.
 
+### 릴리스 체크리스트
+`Release & Publish to Chrome Web Store` 워크플로는 `v*` 태그를 푸시하면 실행됩니다.
+1. `manifest.json`의 `version`을 올립니다.
+2. 사용자를 위한 `release-notes/vX.Y.Z.md`를 작성합니다. 바뀐 점, 새 권한이 필요한지,
+   비교 링크(`https://github.com/plaonn/floating-image-viewer-for-github/compare/vPREV...vX.Y.Z`)를
+   적습니다. 이 파일이 GitHub 릴리스 본문이 됩니다. 파일이 없거나, 비었거나, `TODO`가 있거나,
+   링크만 있으면 아무것도 게시하기 전에 워크플로가 실패합니다.
+3. 둘 다 커밋해 푸시한 뒤 `vX.Y.Z` 태그를 만들어 푸시합니다.
+4. 다시 실행하면 본문이 파일과 같거나, 비었거나, 비교 링크만 있을 때는 안전하게 갱신합니다.
+   GitHub에서 본문을 직접 고쳤다면 덮어쓰지 않고 중단합니다. 실제 본문을 노트 파일에 옮겨
+   커밋한 뒤 다시 실행하세요.
+5. 스토어 단계는 게시된 릴리스에 읽을 수 있는 노트와 zip이 있을 때만 실행됩니다.
+   수동 실행의 `skip_github_release`는 스토어 전용 재시도로, GitHub에는 아무것도 바꾸지 않고
+   역시 게시된 릴리스를 요구합니다.
+
 ## 라이선스
 [MIT](LICENSE)
