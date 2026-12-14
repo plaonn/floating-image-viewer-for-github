@@ -27,7 +27,7 @@ export function proseOf(md) {
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter((l) => l && !/^#{1,6}\s/.test(l) && !/full changelog/i.test(l))
-    .map((l) => l.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/<?https?:\/\/\S+>?/g, " "))
+    .map((l) => l.replace(/!?\[[^\]]*\]\([^)]*\)/g, " ").replace(/<?https?:\/\/\S+>?/g, " "))
     .join(" ");
 }
 
@@ -85,7 +85,7 @@ export function publish(tag, zip, root = ".") {
     if (rel.isDraft) fail(`Release ${tag} is a draft. Publish or delete it on GitHub, then rerun.`);
     if (normalize(rel.body || "") === normalize(md)) {
       console.log(`Release ${tag} body already matches ${file}.`);
-    } else if (notesProblem(rel.body || "")) {
+    } else if (!normalize(rel.body || "") || /^\*{0,2}Full Changelog\*{0,2}\s*:\s*<?https:\/\/github\.com\/[^\s>]+\/compare\/[^\s>]+>?\s*$/i.test(normalize(rel.body))) {
       // Empty or compare-link-only body (e.g. from --generate-notes): safe to replace.
       gh(["release", "edit", tag, "--notes-file", file]);
       console.log(`Replaced the placeholder body of ${tag} with ${file}.`);

@@ -81,6 +81,7 @@ describe("check-notes", () => {
     ["whitespace", " \n\n\t\n", /is empty/],
     ["compare link only", COMPARE_ONLY + "\n", /no human-readable description/],
     ["heading and links only", "## What's Changed\n\nhttps://github.com/o/r/pull/1\n[v9.9.9](https://x.invalid)\n" + COMPARE_ONLY, /no human-readable/],
+    ["descriptively labeled link only", "[A very descriptive label on a release comparison link](https://example.invalid/compare)", /no human-readable/],
     ["template placeholder", "## What's new\n\n- TODO describe the change for users\n", /TODO/],
   ]) {
     test(`${name}: fails closed`, () => {
@@ -161,6 +162,14 @@ describe("publish", () => {
     assert.match(r.out, /hand-written body that differs .* Not overwriting/);
     assert.deepEqual(writes(r.st), []);
     assert.equal(r.st.release.body, edited);
+  });
+
+  test("brief hand-written notes are preserved, not treated as a placeholder", () => {
+    setup({ release: published("Fixed layout.") });
+    const r = run("publish", TAG, ZIP);
+    assert.equal(r.code, 1, r.out);
+    assert.deepEqual(writes(r.st), []);
+    assert.equal(r.st.release.body, "Fixed layout.");
   });
 
   test("draft release: fails without publishing it", () => {
